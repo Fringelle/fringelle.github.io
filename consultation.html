@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try a consultation | Fringelle</title><meta name="description" content="Add photos, describe the hair and get matching styles, a cutting sheet and a maintenance plan. Photos stay in your browser.">
+<meta property="og:title" content="Try a consultation | Fringelle"><meta property="og:description" content="Add photos, describe the hair and get matching styles, a cutting sheet and a maintenance plan. Photos stay in your browser."><link rel="canonical" href="https://fringelle.github.io/consultation.html"><meta property="og:url" content="https://fringelle.github.io/consultation.html"><meta property="og:image" content="https://fringelle.github.io/assets/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<script>try{var t=JSON.parse(localStorage.getItem('fringelle.theme'))}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo">Demo. Salon data and client pictures are samples.</div>
+<header class="top"><div class="wrap">
+<a class="logo" href="index.html">Fringelle</a>
+<nav class="nav" id="nav" aria-label="Main"><a href="index.html">Home</a><a aria-current="page" href="consultation.html">Consultation</a><a href="plans.html">Plans</a><a href="account.html">Salon account</a></nav>
+<button class="icon" id="theme" aria-label="Switch light or dark mode"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+<a class="btn" href="consultation.html">Try it</a>
+<button class="icon menu" id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="2"/></svg></button>
+</div></header>
+<main id="main">
+<div class="tool wrap">
+<ol class="steps noprint" aria-label="Steps"><li><button>1. Photos</button></li><li><button>2. Hair</button></li><li><button>3. Styles</button></li><li><button>4. Plan</button></li></ol>
+
+<section data-step="0"><h1>Photograph the client</h1><p class="soft">Front, one side and the back are needed. The other side and the top help with fringe, crown and thinning areas.</p>
+<div class="actions"><button class="btn" id="sample">Use the sample client</button></div>
+<div class="shots" id="shots"></div>
+<label class="check"><input type="checkbox" id="consent"><span>The client is 18 or over and agrees to these photos. In this demo they stay in this browser and are never uploaded.</span></label>
+<p class="err" id="photoerr" role="alert" hidden></p>
+<div class="actions"><button class="btn line" id="toHair">Continue with my photos</button></div>
+<input type="file" id="file" accept="image/*" hidden aria-label="Choose a photo">
+<dialog id="cam" aria-label="Take a photo"><div class="cam"><video autoplay playsinline muted></video></div><p id="camtip"></p><div class="actions"><button class="btn" id="snap">Take photo</button><button class="btn line" id="upload">Choose a file</button><button class="btn line" id="camclose">Close</button></div></dialog>
+</section>
+
+<section data-step="1" hidden><h1>Describe the hair</h1><p class="soft">Check it by hand. Photos can hide density and texture.</p>
+<form id="hairform" novalidate><div class="qgrid">
+<fieldset class="q"><legend>Length now</legend><div class="pick"><label class="chip"><input type="radio" name="len" value="cropped">Cropped</label><label class="chip"><input type="radio" name="len" value="short">Covers the ear</label><label class="chip"><input type="radio" name="len" value="jaw">Jaw</label><label class="chip"><input type="radio" name="len" value="collarbone">Collarbone</label><label class="chip"><input type="radio" name="len" value="long">Past the shoulders</label></div></fieldset>
+<fieldset class="q"><legend>Hair type</legend><div class="pick"><label class="chip"><input type="radio" name="hair" value="straight">Straight</label><label class="chip"><input type="radio" name="hair" value="wavy">Wavy</label><label class="chip"><input type="radio" name="hair" value="curly">Curly</label><label class="chip"><input type="radio" name="hair" value="coily">Coily</label></div></fieldset>
+<fieldset class="q"><legend>Density</legend><div class="pick"><label class="chip"><input type="radio" name="dens" value="fine">Fine or sparse</label><label class="chip"><input type="radio" name="dens" value="medium">Medium</label><label class="chip"><input type="radio" name="dens" value="thick">Thick</label></div></fieldset>
+<fieldset class="q"><legend>What they want</legend><div class="pick"><label class="chip"><input type="checkbox" name="aim" value="volume">More volume</label><label class="chip"><input type="checkbox" name="aim" value="bulk">Less bulk</label><label class="chip"><input type="checkbox" name="aim" value="easy">Easier mornings</label><label class="chip"><input type="checkbox" name="aim" value="length">Keep the length</label></div></fieldset>
+<div class="q"><h3 id="ul">Salon upkeep they accept</h3><p class="soft small" style="margin:4px 0 6px">1 star is a visit every few months. 5 is every 3 to 5 weeks.</p><div class="starpick" id="upkeep" role="radiogroup" aria-labelledby="ul"></div></div>
+<div class="q"><h3 id="dl">Daily styling they accept</h3><p class="soft small" style="margin:4px 0 6px">1 star is wash and go. 5 is a full blow dry each morning.</p><div class="starpick" id="daily" role="radiogroup" aria-labelledby="dl"></div></div>
+<div class="q"><h3><label for="client">Client name or initials</label></h3><p class="soft small" style="margin:4px 0 10px">Optional. It appears on the printed sheet.</p><input id="client" name="client" maxlength="40" autocomplete="off" style="width:100%;min-height:50px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px"></div>
+</div><p class="err" id="hairerr" role="alert" hidden>Choose the length, hair type and density.</p>
+<div class="actions"><button class="btn">Find styles</button></div></form></section>
+
+<section data-step="2" hidden><h1>Styles that suit</h1><p class="soft" id="count"></p><div class="results" id="results"></div></section>
+<section data-step="3" hidden id="plan"></section>
+</div>
+</main>
+<footer class="foot"><div class="wrap"><a class="logo" href="index.html">Fringelle</a><p>Haircut planning for salons.</p><nav aria-label="Footer"><a href="consultation.html">Consultation</a><a href="plans.html">Plans</a><a href="account.html">Salon account</a><a href="privacy.html">Privacy and terms</a></nav></div></footer>
+<script src="assets/styles.js" defer></script><script src="assets/site.js" defer></script><script src="assets/consult.js" defer></script>
+</body>
+</html>
