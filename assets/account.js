@@ -1,7 +1,7 @@
 (() => {
   const { $, store, looks, toast } = Fringelle;
-  const ROWS = [['28 Dec', 'Client 118', 'Chair 2', 'Graduated bob', 3], ['28 Dec', 'Client 117', 'Chair 1', 'Low fade, short quiff', 2], ['27 Dec', 'Client 116', 'Chair 2', 'Long layers, curtain fringe', 4], ['27 Dec', 'Client 115', 'Chair 3', 'Textured crop', 1], ['26 Dec', 'Client 114', 'Chair 1', 'Collarbone lob', 3]];
-  const WEEKS = [['9 Nov', 41], ['16 Nov', 52], ['23 Nov', 48], ['30 Nov', 60], ['7 Dec', 66], ['14 Dec', 71], ['21 Dec', 58], ['28 Dec', 8]];
+  const ROWS = [['28 Dec', 'Client 118', 'Chair 2', 'Graduated bob', 1], ['28 Dec', 'Client 117', 'Chair 1', 'Low fade, short quiff', 1], ['27 Dec', 'Client 116', 'Chair 2', 'Long layers, curtain fringe', 4], ['27 Dec', 'Client 115', 'Chair 3', 'Textured crop', 1], ['26 Dec', 'Client 114', 'Chair 1', 'Collarbone lob', 3]];
+  const WEEKS = [['9 Nov', 12], ['16 Nov', 15], ['23 Nov', 14], ['30 Nov', 18], ['7 Dec', 20], ['14 Dec', 21], ['21 Dec', 17], ['28 Dec', 2]];
   const view = () => { const on = store.get('signed', false); $('#signin').hidden = on; $('#dash').hidden = !on; if (on) draw(); };
   function draw() {
     const u = looks.used(), pct = Math.min(100, u / looks.total * 100);
@@ -12,6 +12,6 @@
   }
   $('#open').onclick = () => { store.set('signed', true); view(); };
   $('#out').onclick = () => { store.set('signed', false); view(); };
-  $('#reset').onclick = () => { store.set('used', 263); draw(); toast('Sample count reset'); };
+  $('#reset').onclick = () => { store.set('looksUsed', 78); draw(); toast('Sample count reset'); };
   view();
 })();

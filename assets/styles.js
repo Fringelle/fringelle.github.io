@@ -85,7 +85,7 @@ window.STYLES = [
     path: 'M56 92C58 50 86 26 116 30C150 33 164 62 162 92C160 114 152 132 144 146C138 138 134 126 128 112C120 104 112 100 104 104L100 118C96 108 90 98 82 90C74 86 64 91 56 92Z'
   },
   {
-    id: 'rounded', name: 'Rounded curls', length: 'jaw', cm: 24,
+    id: 'rounded', curl: true, name: 'Rounded curls', length: 'jaw', cm: 24,
     hair: ['curly', 'coily'], density: ['medium', 'thick'], aims: ['volume', 'bulk'],
     upkeep: 3, daily: 2, skill: 5, minutes: 75, trim: 10,
     line: 'An even, rounded shape cut to how each curl sits.',
@@ -158,5 +158,95 @@ window.STYLES = [
     ],
     finish: 'Light cream on damp hair, combed back and left to dry.',
     path: 'M60 76C62 46 90 28 116 31C150 34 166 62 166 92C166 118 164 140 160 164C150 168 140 166 134 160C130 144 122 128 112 112C104 102 92 96 82 90C72 84 66 80 60 76Z'
+  },
+  {
+    id: 'step', name: 'Step cut', length: 'long', cm: 45,
+    hair: ['straight', 'wavy'], density: ['medium', 'thick'], aims: ['length', 'volume', 'bulk'],
+    upkeep: 3, daily: 2, skill: 3, minutes: 60, trim: 8,
+    line: 'Clear steps through the sides with the length kept at the back.',
+    wash: ['Wash first', 'Cut damp and combed flat, so each step sits level on both sides.'],
+    steps: [
+      ['Set the length', 'Four sections. Cut the longest line at the back, with no lift.', 0],
+      ['Cut the first step', 'Bring the front forward and cut the shortest step at the chin or below. Agree the point with the client.', 0],
+      ['Add the lower steps', 'Work down in even gaps, keeping each step visible.', 45],
+      ['Match both sides', 'Comb both sides forward and compare the steps in the mirror.', null]
+    ],
+    finish: 'Blow dry with a medium round brush, turning each step in towards the face.',
+    path: 'M62 76C66 44 92 28 116 31C150 35 168 62 170 98C172 138 180 176 176 218L126 214L122 186L108 182L110 152L96 148L98 126C92 112 84 104 74 103C67 94 64 84 62 76Z'
+  },
+  {
+    id: 'ucut', name: 'Long U cut', length: 'long', cm: 50,
+    hair: ['straight', 'wavy', 'curly'], density: ['fine', 'medium', 'thick'], aims: ['length', 'easy'],
+    upkeep: 1, daily: 1, skill: 2, minutes: 35, trim: 12,
+    line: 'One length with a curved edge that is longest in the middle.',
+    wash: ['Wash first', 'Cut damp with the client standing if the hair falls below the chair back.'],
+    steps: [
+      ['Find the centre', 'Comb straight down from a centre parting and mark the longest point.', 0],
+      ['Cut the curve', 'Work out from the centre to each side, rising a little at a time.', 0],
+      ['Check both sides', 'Bring the front pieces forward and compare their length under the chin.', 0],
+      ['Dust the ends', 'Dry, then remove any split ends that sit outside the line.', null]
+    ],
+    finish: 'A little oil through the ends on damp hair. Leave to dry or brush smooth.',
+    path: 'M62 76C66 44 92 28 116 31C150 35 168 62 170 98C173 140 182 180 178 224C158 226 136 214 118 194C110 172 106 150 98 126C92 112 84 104 74 103C67 94 64 84 62 76Z'
+  },
+  {
+    id: 'bluntbob', name: 'One-length bob', length: 'jaw', cm: 26,
+    hair: ['straight', 'wavy'], density: ['fine', 'medium'], aims: ['volume', 'easy'],
+    upkeep: 3, daily: 2, skill: 3, minutes: 45, trim: 7,
+    line: 'A solid edge below the jaw that makes fine hair look fuller.',
+    wash: ['Wash first', 'Cut wet with even tension. Dry it straight before refining the edge.'],
+    steps: [
+      ['Cut the guide', 'Thin section at the nape, combed down and cut square.', 0],
+      ['Drop to the guide', 'Horizontal sections with the head upright. Keep every section unlifted.', 0],
+      ['Join the sides', 'Let the hair fall around the ear before cutting, so the edge does not jump up.', 0],
+      ['Clean the edge', 'Dry and check the line from the front, both sides and the back.', null]
+    ],
+    finish: 'Light smoothing cream. Dry with a flat brush and leave the ends straight.',
+    path: 'M62 76C66 42 92 26 118 29C154 33 170 64 170 98C170 122 170 140 168 156L90 156C94 140 94 126 91 112C86 96 78 84 62 76Z'
+  },
+  {
+    id: 'longcurls', curl: true, name: 'Long layered curls', length: 'long', cm: 45,
+    hair: ['curly', 'coily'], density: ['medium', 'thick'], aims: ['length', 'bulk', 'volume'],
+    upkeep: 2, daily: 2, skill: 4, minutes: 75, trim: 12,
+    line: 'Keeps the length and takes away the triangle shape.',
+    wash: ['Cut dry, wash after', 'Start on clean, dry curls in their natural pattern, then wash and check the shape.'],
+    steps: [
+      ['Set the length', 'Cut curl by curl at the bend, starting at the back.', 0],
+      ['Lift the crown', 'Shorten the top layers a little at a time so the roots are not weighed down.', 90],
+      ['Shape the front', 'Let the front curls fall around the face and cut each where it bends.', 45],
+      ['Wash and check', 'Dry fully, then even out any curls that sit outside the shape.', null]
+    ],
+    finish: 'Leave-in conditioner and curl cream on soaking hair. Diffuse or leave to dry.',
+    path: 'M54 88C44 66 60 44 74 44C82 24 112 16 126 26C150 24 170 44 168 62C184 76 184 98 178 108C192 124 190 144 182 152C194 170 188 192 178 196C172 212 152 212 142 204C126 212 108 200 110 186C98 178 98 162 104 154C94 144 94 130 98 120C88 112 78 108 70 100C62 100 56 96 54 88Z'
+  },
+  {
+    id: 'buzz', name: 'Buzz cut', length: 'cropped', cm: 1,
+    hair: ['straight', 'wavy', 'curly', 'coily'], density: ['fine', 'medium', 'thick'], aims: ['easy'],
+    upkeep: 5, daily: 1, skill: 1, minutes: 20, trim: 3,
+    line: 'One short clipper length all over.',
+    wash: ['Clipper dry, then wash', 'Clippers need clean, dry hair. Wash out the clippings afterwards.'],
+    steps: [
+      ['Check the scalp', 'Look for moles, scars and raised areas before starting.', null],
+      ['Start longer', 'Use a guard one size longer than agreed and check with the client.', null],
+      ['Go over it again', 'Drop to the agreed guard and move against the growth from several directions.', null],
+      ['Clean the edges', 'Trimmer around the ears and a tapered neckline.', null]
+    ],
+    finish: 'Light moisturiser on the scalp. Use sunscreen outdoors.',
+    path: 'M60 84C62 50 88 34 114 35C144 37 158 60 158 88C158 106 152 120 146 130C138 122 132 112 126 104C116 98 106 100 100 108C97 98 94 88 86 80C76 76 66 80 60 84Z'
+  },
+  {
+    id: 'midfade', name: 'Mid fade, short natural top', length: 'cropped', cm: 4,
+    hair: ['wavy', 'curly', 'coily'], density: ['medium', 'thick'], aims: ['easy', 'bulk'],
+    upkeep: 5, daily: 1, skill: 4, minutes: 45, trim: 3,
+    line: 'Short faded sides with the natural texture left on top.',
+    wash: ['Clipper dry, then wash', 'Fade on dry hair so every line shows. Wash before shaping the top.'],
+    steps: [
+      ['Set the lowest line', 'Curve it level with the top of the ear and down towards the nape.', null],
+      ['Blend upwards', 'Open and close the clipper lever, moving up in small steps until no line shows.', null],
+      ['Shape the top', 'Pick the hair out and cut to a rounded outline, a little at a time.', 90],
+      ['Define the edges', 'Follow the natural hairline. Do not push it back.', null]
+    ],
+    finish: 'Curl cream on damp hair, worked through with the fingers.',
+    path: 'M56 82C54 52 82 28 114 30C146 33 160 58 159 84C156 92 152 98 148 100C136 92 122 88 106 90C98 90 92 88 88 84C78 82 66 82 56 82Z'
   }
 ];

@@ -35,8 +35,8 @@
   /* strands fan out from the crown and are clipped to the shape of the cut */
   const FLOW = [...Array(15)].map((_, i) => { const x = 52 + i * 10; return `M112 24C${112 + (x - 112) * .9} 30 ${x + (x - 112) * .32} 84 ${x + (x > 112 ? 6 : -4)} 226`; }).join('');
   const hairDrawing = s => {
-    const id = 'h' + (++uid), curl = s.id === 'rounded';
-    const inner = curl ? [...Array(70)].map((_, i) => `<circle cx="${46 + (i % 10) * 15 + (i / 10 & 1) * 7}" cy="${24 + (i / 10 | 0) * 19}" r="6.5"/>`).join('') : `<path d="${FLOW}"/>`;
+    const id = 'h' + (++uid), curl = s.curl;
+    const inner = curl ? [...Array(110)].map((_, i) => `<circle cx="${46 + (i % 10) * 15 + (i / 10 & 1) * 7}" cy="${24 + (i / 10 | 0) * 19}" r="6.5"/>`).join('') : `<path d="${FLOW}"/>`;
     const ear = `<path class="face" d="${EAR}"/>`, over = s.length === 'cropped' || s.id === 'swept';
     return `<svg class="diagram" viewBox="20 8 180 218" role="img" aria-label="Outline of ${esc(s.name)} from the side"><clipPath id="${id}"><path d="${s.path}"/></clipPath><path class="face" d="${FACE}"/><path class="hair" d="${s.path}"/><g class="flow" clip-path="url(#${id})">${inner}</g>${over ? ear.replace('face', 'ear') : ''}</svg>`;
   };
@@ -91,8 +91,8 @@
 
   function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3200); }
 
-  /* sample salon account: 400 looks a month, 263 already used */
-  const looks = { total: 400, used: () => store.get('used', 263), left() { return this.total - this.used(); }, spend() { store.set('used', this.used() + 1); } };
+  /* sample salon account: 120 looks a month, 78 already used */
+  const looks = { total: 120, used: () => store.get('looksUsed', 78), left() { return this.total - this.used(); }, spend() { store.set('looksUsed', this.used() + 1); } };
 
   window.Fringelle = { $, $$, store, esc, stars, starPick, hairDrawing, blankHead, liftDrawing, sheet, toast, looks };
 
