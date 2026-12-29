@@ -61,21 +61,23 @@
 
   /* three-view picture sheet */
   const CUT = { today: null, layers: null, lob: [63, 63, 68], bob: [50, 51, 53] };
-  function sheet(el, ids, first) {
+  function sheet(el, ids, first, list) {
     const names = { today: 'Today', layers: 'Long layers', lob: 'Collarbone lob', bob: 'Graduated bob' };
     const views = ['front', 'side', 'back'], label = ['Front', 'Side', 'Back'];
-    el.innerHTML = `<div class="sheetbar"><div class="pick" role="group" aria-label="Haircut">${ids.map(id => `<button class="chip" data-id="${id}">${names[id]}</button>`).join('')}</div>
-      <div class="pick viewpick" role="group" aria-label="View">${views.map((v, i) => `<button class="chip" data-v="${v}" aria-pressed="${!i}">${label[i]}</button>`).join('')}</div></div>
+    const pickers = ids.map(id => `<button class="chip" data-id="${id}">${names[id]}</button>`).join('');
+    if (list) list.innerHTML = pickers.replaceAll('class="chip"', 'class="name"');
+    el.innerHTML = (list ? '' : `<div class="sheetbar"><div class="pick" role="group" aria-label="Haircut">${pickers}</div>
+      <div class="pick viewpick" role="group" aria-label="View">${views.map((v, i) => `<button class="chip" data-v="${v}" aria-pressed="${!i}">${label[i]}</button>`).join('')}</div></div>`) + `
       <div class="sheet" data-view="front">${views.map((v, i) => `<div class="pane">${ids.map(id => `<img src="assets/img/${id}-${v}.webp" alt="${names[id]}, ${v} view" data-id="${id}" width="632" height="1076">`).join('')}<i class="cutline"></i><span class="view">${label[i]}</span></div>`).join('')}</div>`;
     const box = $('.sheet', el);
     const show = id => {
       $$('img', box).forEach(im => { const on = im.dataset.id === id; im.classList.toggle('on', on); im.setAttribute('aria-hidden', !on); });
-      $$('[data-id].chip', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
-      const pane = $('.pane', box);
+      $$('button[data-id]', list || el).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
       $$('.cutline', box).forEach((l, i) => {
         l.classList.remove('draw'); l.hidden = !CUT[id];
         if (!CUT[id]) return;
         /* the sheet is cropped by object-fit, so convert from picture height to pane height */
+        const own = l.parentElement, pane = own.clientWidth ? own : $$('.pane', box).find(p => p.clientWidth); if (!pane) return;
         const w = 632, h = 1076, ph = w * pane.clientHeight / pane.clientWidth;
         l.style.top = ((CUT[id][i] / 100 * h - (h - ph) * .12) / ph * 100) + '%';
         void l.offsetWidth; l.classList.add('draw');
@@ -86,17 +88,19 @@
       if (b.dataset.id) show(b.dataset.id);
       else { box.dataset.view = b.dataset.v; $$('[data-v]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); }
     });
+    if (list) list.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.id); };
     show(first);
+    if (list) { let was = innerWidth; addEventListener('resize', () => { if (innerWidth !== was) { was = innerWidth; show($('.on', box).dataset.id); } }); }
   }
 
-  function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3200); }
+  function toast(t, ms = 3200) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), ms); }
 
   /* sample salon account: 120 looks a month, 78 already used */
   const looks = { total: 120, used: () => store.get('looksUsed', 78), left() { return this.total - this.used(); }, spend() { store.set('looksUsed', this.used() + 1); } };
 
   window.Fringelle = { $, $$, store, esc, stars, starPick, hairDrawing, blankHead, liftDrawing, sheet, toast, looks };
 
-  const h = $('[data-sheet]'); if (h) sheet(h, h.dataset.sheet.split(','), h.dataset.first);
+  const h = $('[data-sheet]'); if (h) sheet(h, h.dataset.sheet.split(','), h.dataset.first, h.dataset.names && $(h.dataset.names));
   $$('[data-lift]').forEach(d => { d.innerHTML = liftDrawing(d.dataset.lift ? +d.dataset.lift : null, STYLES.find(s => s.id === d.dataset.style)); });
   $$('[data-stars]').forEach(d => { d.innerHTML = stars(+d.dataset.stars); });
 })();

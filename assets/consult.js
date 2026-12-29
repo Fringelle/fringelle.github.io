@@ -176,16 +176,30 @@
     $('#print').onclick = () => print(); $('#back').onclick = () => go(2); $('#again').onclick = () => { location.href = 'consultation.html'; };
   }
   go(0);
+  function fill(a) {
+    const f = $('#hairform'), tick = (n, vals) => (vals || []).forEach(x => { const i = $(`[name=${n}][value="${x}"]`, f); if (i) i.checked = true; });
+    $$('.chip input', f).forEach(i => { i.checked = false; });
+    tick('len', [a.len]); tick('hair', [a.hair]); tick('dens', [a.dens]); tick('aim', a.aims); tick('note', a.notes); tick('care', a.care); tick('growth', [a.growth]); tick('no', a.no); tick('floor', [a.floor]); tick('change', [a.change]); $('#idea').value = a.idea || '';
+    state.upkeep = a.upkeep; state.daily = a.daily; starPick($('#upkeep'), 'upkeep', a.upkeep, x => { state.upkeep = x; }); starPick($('#daily'), 'daily', a.daily, x => { state.daily = x; });
+  }
+  /* a returning client starts from their last answers, with their last comment first */
+  function again(l) {
+    fill({ ...l.answers, change: '', idea: '' }); if ($('#phone')) { $('#phone').value = l.phone || ''; }
+    const cut = STYLES.find(s => s.id === l.style), when = new Date(l.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('#hairform').insertAdjacentHTML('beforebegin', `<div class="washbox last" id="last">${l.stars ? `<p><b>Last time they gave ${l.stars} out of 5.</b>${l.words ? ` They said: ${esc(l.words)}` : ''}</p>` : ''}<p>Filled in from ${when}. Check the length and treatments, then change anything that is different.</p>${cut ? `<div class="actions"><button class="btn line" type="button" id="same">Same cut again: ${cut.name}</button></div>` : ''}</div>`);
+    if (cut) $('#same').onclick = () => { $('#idea').value = cut.id; $('#hairform').requestSubmit(); };
+  }
+  Fringelle.again = again;
   /* a past visit opens on its plan */
   live?.ready.then(() => {
+    if (live.last) { $('#client').value = live.last.name; again(live.last); }
     const v = live.visit; if (!v) return; const a = v.answers;
     Object.assign(state, { old: true, recent: Date.now() - Date.parse(v.created) < 432e5, visit: v.visit, no: a.no || [], floor: a.floor || '', change: a.change || '', idea: a.idea || '', saved: Promise.resolve(v.id), clientId: v.clientId, name: v.client, phone: v.phone, photos: v.photos, looks: v.looks, rating: v.rating, chosen: v.style, next: v.next, pick: v.style || v.looks.filter(l => l.kind === 'sides').at(-1)?.styles[0] || null, len: LENGTHS.find(l => l.id === a.len), hair: a.hair, dens: a.dens, aims: a.aims, notes: a.notes, care: a.care, growth: a.growth, upkeep: a.upkeep, daily: a.daily });
-    const f = $('#hairform'), tick = (n, vals) => vals.forEach(x => { const i = $(`[name=${n}][value="${x}"]`, f); if (i) i.checked = true; });
-    tick('len', [a.len]); tick('hair', [a.hair]); tick('dens', [a.dens]); tick('aim', a.aims); tick('note', a.notes); tick('care', a.care); tick('growth', [a.growth]); tick('no', state.no); tick('floor', [state.floor]); tick('change', [state.change]); $('#idea').value = state.idea;
-    $('#client').value = v.client; $('#client').readOnly = true; $('#phone').value = v.phone || '';
-    starPick($('#upkeep'), 'upkeep', a.upkeep, x => { state.upkeep = x; }); starPick($('#daily'), 'daily', a.daily, x => { state.daily = x; });
+    fill(a); $('#client').value = v.client; $('#client').readOnly = true; $('#phone').value = v.phone || '';
     Object.entries(v.photos).forEach(([k, u]) => { const b = $(`[data-k="${k}"]`); b.innerHTML = `<img alt="${k} photo" src="${u}">`; b.classList.add('full'); });
     state.max = 3; go(state.pick ? 3 : 2);
   }).catch(() => {});
   if (!live && new URLSearchParams(location.search).has('sample')) $('#sample').click();
+  /* demo of a repeat visit */
+  if (!live && new URLSearchParams(location.search).has('again')) { $('#sample').click(); $('#client').value = 'Client 117'; again({ at: '2026-10-28T11:15:00Z', stars: 3, words: 'Nice, but the front was heavy.', style: 'lob', answers: { len: 'long', hair: 'wavy', dens: 'thick', aims: ['bulk'], notes: ['swirl'], care: [], growth: 1.25, upkeep: 3, daily: 2, no: ['clip'], floor: 'jaw' } }); }
 })();
