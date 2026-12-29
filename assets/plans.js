@@ -1,5 +1,5 @@
 (() => {
-  const { $ } = Fringelle, P = [['Chair', 799, 40], ['Salon', 1999, 120], ['Group', 4999, 300]];
+  const { $ } = Fringelle, P = [['Lite', 799, 40], ['Pro', 1999, 120], ['Max', 4999, 300]];
   const calc = () => {
     const c = +$('#clients').value, l = +$('#per').value, need = Math.round(c * l * 52 / 12);
     $('#cv').textContent = c; $('#lv').textContent = l; $('#need').textContent = need.toLocaleString('en') + ' looks a month';
