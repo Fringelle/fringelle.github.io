@@ -219,3 +219,8 @@ select{min-height:50px;border-radius:var(--r);border:1.5px solid var(--line);bac
 .last{margin:0 0 26px}.last p:first-child{margin-top:0}.last .actions{margin-top:16px}
 dialog .indialog p{padding:0}dialog .err{margin-top:8px}.steps#tabs{margin-bottom:34px}.toast{line-height:1.45}
 @media(pointer:coarse),(max-width:700px){.rowact .link{min-height:44px}}
+
+.more{border-top:1px solid var(--line);margin:0;padding:12px 0}.more summary{font-size:19px;min-height:44px}.more .qgrid{margin-top:10px}
+.clienthead{display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap;margin-bottom:22px}.clienthead p{margin:0}#shared h2,#finish h2,#newhere h2{font-size:30px}#ask input[type=date]{max-width:280px}
+fieldset.bare{border:0;padding:0;margin:16px 0 0;min-width:0}fieldset.bare legend{padding:0;font-weight:600;margin-bottom:8px}.asks{border-color:var(--accent)}
+[lang=hi] :is(h1,h2,dt,p,dd,label,legend,button,figcaption){font-family:"Nirmala UI","Noto Sans Devanagari",Hanken,sans-serif}[lang=hi] :is(h1,h2){line-height:1.35;letter-spacing:0}

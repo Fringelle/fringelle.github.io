@@ -1,5 +1,5 @@
 (() => {
-  const { $, $$, store, esc, stars, starPick, hairDrawing, blankHead, liftDrawing, sheet, toast, looks } = Fringelle, live = window.FringelleLive;
+  const { $, $$, store, esc, stars, starPick, hairDrawing, blankHead, liftDrawing, sheet, toast, looks } = Fringelle, live = window.FringelleLive, practice = Fringelle.practice;
   const VIEWS = [['front', 'Front', 'Face the camera, hair down'], ['left', 'Left side', 'Ear level with the lens'], ['right', 'Right side', 'Same distance as the left'], ['back', 'Back', 'Include the full length'], ['top', 'Top', 'Tilt the head forward']];
   const HAIR = { straight: 'straight', wavy: 'wavy', curly: 'curly', coily: 'coily' };
   const AIM = { easy: 'easier mornings', volume: 'more volume', bulk: 'less bulk', length: 'keeping the length' };
@@ -26,12 +26,21 @@
     if (!navigator.mediaDevices?.getUserMedia) return file.click();
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
-      video.srcObject = stream; $('#camtip').textContent = VIEWS.find(v => v[0] === current).slice(1).join('. ') + '. Fit the head inside the oval.'; cam.showModal();
+      video.srcObject = stream; tip(); cam.showModal();
     } catch { file.click(); }
   }
+  /* front, one side and the back follow each other without closing the camera */
+  const tip = (say = '') => { $('#camtip').textContent = say + VIEWS.find(v => v[0] === current).slice(1).join('. ') + '. Fit the head inside the oval.'; };
+  const missing = () => !state.photos.front ? 'front' : !state.photos.left && !state.photos.right ? 'left' : !state.photos.back ? 'back' : null;
   const stop = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; };
   cam.onclose = stop;
-  $('#snap').onclick = () => { if (video.videoWidth) { take(video, video.videoWidth, video.videoHeight); cam.close(); } };
+  $('#snap').onclick = () => {
+    if (!video.videoWidth) return;
+    const [say, kind] = take(video, video.videoWidth, video.videoHeight), next = missing();
+    if (kind === 'warn') return tip(say + ' ');
+    if (!next) { cam.close(); return $('#consent').checked || $('#consent').focus(); }
+    const was = VIEWS.find(v => v[0] === current)[1]; current = next; tip(`${was} done. Next: `);
+  };
   $('#upload').onclick = () => { cam.close(); file.click(); };
   $('#camclose').onclick = () => cam.close();
   file.onchange = () => {
@@ -46,7 +55,7 @@
     const c = document.createElement('canvas'), s = Math.min(1, 900 / Math.max(w, h));
     c.width = w * s; c.height = h * s; c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
     if (state.sample) clearPhotos();
-    setPhoto(current, c.toDataURL('image/jpeg', .85)); const [t, k] = quality(c); note(current, t, k);
+    setPhoto(current, c.toDataURL('image/jpeg', .85)); const q = quality(c); note(current, ...q); return q;
   }
   /* light and sharpness check, done on the device */
   function quality(c) {
@@ -68,7 +77,7 @@
     [['front', 'front'], ['left', 'side'], ['back', 'back']].forEach(([k, v]) => { setPhoto(k, `assets/img/today-${v}.webp`); note(k, 'Sample client', 'ok'); });
     const set = (n, v) => { $(`[name=${n}][value=${v}]`).checked = true; };
     set('len', 'long'); set('hair', 'wavy'); set('dens', 'thick'); set('aim', 'volume');
-    $('#consent').checked = true; go(1);
+    $('#consent').checked = true; go(practice ? 0 : 1);
   };
   $('#toHair').onclick = () => {
     const m = !state.photos.front || !(state.photos.left || state.photos.right) || !state.photos.back ? 'Add at least the front, one side and the back.' : !$('#consent').checked ? 'Confirm age and consent to continue.' : '';
@@ -127,7 +136,7 @@
   const picture = s => s.photo ? `<img src="assets/img/${s.photo}-front.webp" alt="${s.name} on the sample client">` : hairDrawing(s);
   function results() {
     const list = STYLES.filter(GROUP[state.only] || (() => true)).map(score).filter(r => allowed(r.s)).sort((a, b) => b.p - a.p);
-    $('#count').textContent = `${list.length} of ${STYLES.length} cuts fit these answers, best match first. ${live ? live.me.looks.left + ' looks left.' : looks.left() + ' looks left this month in the sample account.'}`;
+    $('#count').textContent = `${list.length} of ${STYLES.length} cuts fit these answers, best match first. ${practice ? 'Practice uses no looks.' : live ? live.me.looks.left + ' looks left.' : looks.left() + ' looks left this month in the sample account.'}`;
     if (!list.length) { $('#results').innerHTML = '<p>No cut fits all of these answers. Choose another length here, or go back to Hair and rule out less.</p>'; if (live) live.tray(null, state); return; }
     if (live && !state.tick) state.tick = STYLES.map(score).filter(r => allowed(r.s)).sort((a, b) => b.p - a.p).slice(0, 4).map(r => r.s.id);
     $('#results').innerHTML = list.map(({ s, why, no }) => `<article class="look"><button class="pic" data-open="${s.id}" aria-label="Open the plan for ${s.name}">${live?.front(s, state) || picture(s)}</button>${live ? `<label class="chip tickbox"><input type="checkbox" data-tick="${s.id}" ${state.tick.includes(s.id) ? 'checked' : ''}>Compare on the client</label>` : ''}<h3>${s.name}</h3><ul>${why.map(w => `<li>${w}</li>`).join('')}${no.map(w => `<li class="no">${w}</li>`).join('')}</ul>${rates(s)}<button class="btn line" data-open="${s.id}">Open the plan</button></article>`).join('');
@@ -153,7 +162,7 @@
     return out;
   }
   function plan() {
-    const s = STYLES.find(x => x.id === state.pick), box = $('#plan'), shown = state.shown[s.id], who = state.name ? ` for ${esc(state.name)}` : '';
+    const demoSay = practice ? 'Practice' : 'The demo', none = !practice && looks.left() < 1, s = STYLES.find(x => x.id === state.pick), box = $('#plan'), shown = state.shown[s.id], who = state.name ? ` for ${esc(state.name)}` : '';
     const pic = r => r.id ? (r.id.photo ? `<img src="assets/img/${r.id.photo}-front.webp" alt="${r.t} on the sample client">` : hairDrawing(r.id)) : state.photos.front ? `<img src="${state.photos.front}" alt="Client today">` : blankHead('front');
     const m = months(s);
     box.innerHTML = `<div class="planhead"><div><h1>${s.name}${who}</h1><p class="soft" style="margin:0">${s.line} ${m ? `Reached in about ${m} months.` : 'Can be cut today.'}</p></div><button class="btn line noprint" id="print">Print the sheet</button></div>
@@ -163,15 +172,15 @@
     ${state.care.length ? `<section class="block"><h2>Before you start</h2><dl class="facts">${state.care.map(k => `<div><dt>${CARE[k][0]}</dt><dd>${CARE[k][1]}</dd></div>`).join('')}</dl></section>` : ''}
     <section class="block"><h2>How to cut it</h2><ol class="cutsheet">${s.steps.map(([t, p, a]) => `<li><div class="dia">${liftDrawing(a, s)}</div><h3>${t}</h3><p>${p}</p></li>`).join('')}</ol></section>
     <section class="block two"><div><h2 style="font-size:30px">Finish</h2><p>${s.finish}</p><p class="soft small">${live?.me.checks[s.id] ? `Cutting notes checked by ${esc(live.me.checks[s.id].who)}.` : 'Draft cutting notes. A qualified stylist needs to check them before use on a client.'}</p></div><div class="noprint"><h2 style="font-size:30px">Client's rating</h2><p style="margin:0">How much do they like this one?</p><fieldset class="starpick" id="rate"><legend class="skip">Rating</legend></fieldset></div></section>
-    <section class="block" id="finish" ${live ? '' : 'hidden'}></section>
+    <section class="block" id="finish" ${live || practice ? '' : 'hidden'}>${practice ? '<div class="washbox noprint"><h2>That is a whole visit</h2><p>With a real client you save the cut here and send them a link to their plan. Nothing from this practice was kept.</p><div class="actions"><a class="btn" href="consultation.html">Start with a real client</a><a class="btn line" href="consultation.html?practice=1">Practise again</a></div></div>' : ''}</section>
     <div class="actions"><button class="btn${live ? ' line' : ''}" id="back">Compare other styles</button><button class="btn line" id="again">New client</button></div>`;
     const pv = $('#preview');
     if (live) { live.preview(pv, s, state, plan); live.finish($('#finish'), s, state); }
     else if (shown) sheet(pv, ['today', s.photo], s.photo);
     else if (s.photo) {
-      pv.innerHTML = `<div class="washbox noprint"><h3>See it on ${state.sample ? 'the client' : 'our sample client'}</h3><p>${state.sample ? 'Turn the cut from front to side to back.' : 'The demo cannot draw on your own photos. The live service will.'} The live service shows up to 4 cuts from the front first, then all sides of the one they choose. Seeing every side uses 1 look. ${looks.left()} left.</p><div class="actions"><button class="btn" id="show" ${looks.left() < 1 ? 'disabled' : ''}>Show the haircut</button></div></div>`;
-      $('#show').onclick = () => { looks.spend(); state.shown[s.id] = true; toast('1 look used'); plan(); };
-    } else pv.innerHTML = '<p class="soft noprint">The demo has client pictures for long layers, the collarbone lob and the graduated bob. This style shows its outline.</p>';
+      pv.innerHTML = `<div class="washbox noprint"><h3>See it on ${state.sample ? 'the client' : 'our sample client'}</h3><p>${state.sample ? 'Turn the cut from front to side to back.' : 'The demo cannot draw on your own photos. The live service will.'} ${practice ? 'With a real client you compare up to 4 cuts from the front first, then see every side of the one they choose. Each picture uses 1 look. Practice uses none.' : `The live service shows up to 4 cuts from the front first, then all sides of the one they choose. Seeing every side uses 1 look. ${looks.left()} left.`}</p><div class="actions"><button class="btn" id="show" ${none ? 'disabled' : ''}>Show the haircut</button></div></div>`;
+      $('#show').onclick = () => { if (!practice) looks.spend(); state.shown[s.id] = true; toast(practice ? 'With a real client this uses 1 look' : '1 look used'); plan(); };
+    } else pv.innerHTML = `<p class="soft noprint">${demoSay} has client pictures for long layers, the collarbone lob and the graduated bob. This style shows its outline.</p>`;
     starPick($('#rate'), 'rate', state.rating[s.id] || 0, async v => { state.rating[s.id] = v; try { if (live) await live.api('consults/' + await live.save(state), { rate: { style: s.id, stars: v } }); toast('Rating saved for this visit'); } catch (e) { toast(e.message); } });
     $('#print').onclick = () => print(); $('#back').onclick = () => go(2); $('#again').onclick = () => { location.href = 'consultation.html'; };
   }
@@ -180,6 +189,7 @@
     const f = $('#hairform'), tick = (n, vals) => (vals || []).forEach(x => { const i = $(`[name=${n}][value="${x}"]`, f); if (i) i.checked = true; });
     $$('.chip input', f).forEach(i => { i.checked = false; });
     tick('len', [a.len]); tick('hair', [a.hair]); tick('dens', [a.dens]); tick('aim', a.aims); tick('note', a.notes); tick('care', a.care); tick('growth', [a.growth]); tick('no', a.no); tick('floor', [a.floor]); tick('change', [a.change]); $('#idea').value = a.idea || '';
+    $('#more').open = !!(a.no?.length || a.notes?.length || a.floor || a.change);
     state.upkeep = a.upkeep; state.daily = a.daily; starPick($('#upkeep'), 'upkeep', a.upkeep, x => { state.upkeep = x; }); starPick($('#daily'), 'daily', a.daily, x => { state.daily = x; });
   }
   /* a returning client starts from their last answers, with their last comment first */
@@ -199,6 +209,7 @@
     Object.entries(v.photos).forEach(([k, u]) => { const b = $(`[data-k="${k}"]`); b.innerHTML = `<img alt="${k} photo" src="${u}">`; b.classList.add('full'); });
     state.max = 3; go(state.pick ? 3 : 2);
   }).catch(() => {});
+  if (practice) { $('#sample').click(); $('#consent').nextElementSibling.textContent = 'This is a sample client. With a real one, tick this only after they say they are 18 or over and agree to the photos.'; $('#sample').parentElement.hidden = true; $('#toHair').textContent = 'Continue'; $('#toHair').className = 'btn'; }
   if (!live && new URLSearchParams(location.search).has('sample')) $('#sample').click();
   /* demo of a repeat visit */
   if (!live && new URLSearchParams(location.search).has('again')) { $('#sample').click(); $('#client').value = 'Client 117'; again({ at: '2026-10-28T11:15:00Z', stars: 3, words: 'Nice, but the front was heavy.', style: 'lob', answers: { len: 'long', hair: 'wavy', dens: 'thick', aims: ['bulk'], notes: ['swirl'], care: [], growth: 1.25, upkeep: 3, daily: 2, no: ['clip'], floor: 'jaw' } }); }
